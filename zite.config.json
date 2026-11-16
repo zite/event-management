@@ -1,0 +1,11 @@
+{
+  "project": {
+    "name": "Event Management"
+  },
+  "integrations": {
+    "email": {
+      "type": "email",
+      "provider": "zite_email"
+    }
+  }
+}

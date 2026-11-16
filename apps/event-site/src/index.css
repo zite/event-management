@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Hanken+Grotesk:ital,wght@0,300..800;1,400..600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400..600&display=swap');
+@import '../../../packages/shared/styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+}
+
+@layer utilities {
+  /* Soft edges for the speaker marquee. */
+  .fade-x {
+    mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+  }
+  .pause-on-hover:hover > * {
+    animation-play-state: paused;
+  }
+}
+
+/* A new ticket's QR code draws in from the top, like it's being printed. */
+@keyframes qr-draw {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.ticket-new svg {
+  animation: qr-draw 1.1s cubic-bezier(0.76, 0, 0.24, 1) 0.55s both;
+}
+
+/* "Save ticket" prints the stub and nothing else. */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  html,
+  body {
+    background: white !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-ticket,
+  .print-ticket * {
+    visibility: visible;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-ticket {
+    position: absolute;
+    inset: 0 0 auto 0;
+    transform: none !important;
+  }
+  .print-ticket * {
+    transform: none !important;
+  }
+  .print-hide {
+    display: none !important;
+  }
+}

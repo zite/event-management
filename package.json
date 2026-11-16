@@ -1,0 +1,20 @@
+{
+  "name": "event-management",
+  "private": true,
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "automations/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "sh -c 'set -a; [ -f .env.local ] && . ./.env.local; set +a; npm run dev -w @project/event-management'",
+    "dev:site": "sh -c 'set -a; [ -f .env.local ] && . ./.env.local; set +a; npm run dev -w @project/event-site'",
+    "dev:check-in": "sh -c 'set -a; [ -f .env.local ] && . ./.env.local; set +a; npm run dev -w @project/check-in'",
+    "generate": "zitejs generate",
+    "typecheck": "zitejs check"
+  },
+  "dependencies": {
+    "zitejs": "0.9.144"
+  }
+}

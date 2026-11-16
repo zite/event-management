@@ -1,0 +1,16 @@
+{
+  "extends": "../../apps/event-management/tsconfig.app.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "incremental": false,
+    "paths": {
+      "zitejs/db": ["../../.zite/db.ts"],
+      "zitejs/backend": ["../../apps/event-management/.zite/backend.ts"],
+      "zitejs/backend/base": ["../../node_modules/zitejs/dist/esm/backend/index.d.ts"],
+      "zitejs/auth": ["../../node_modules/zitejs/dist/esm/auth/index.d.ts"],
+      "zitejs/email": ["../../apps/event-management/.zite/integrations/email.ts"],
+      "zitejs/api": ["../../apps/event-management/.zite/api.ts"]
+    }
+  },
+  "include": ["./**/*.ts", "./**/*.tsx"]
+}

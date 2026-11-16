@@ -1,0 +1,26 @@
+{
+  "accessMode": "external",
+  "integrationSettings": {
+    "email": {
+      "fromName": "Fieldwork 2027"
+    }
+  },
+  "seoSettings": {
+    "title": "Fieldwork 2027 · May 13–14, Portland",
+    "description": "Two days on the craft of building products. Talks, workshops and good company in Portland, Oregon.",
+    "faviconUrl": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23BF3B16'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Helvetica Neue,Arial,sans-serif' font-weight='800' font-size='28' letter-spacing='-1.5' fill='%23fff'%3EFW%3C/text%3E%3C/svg%3E",
+    "thumbnailUrl": "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=1200&h=630&fit=crop&q=80"
+  },
+  "authentication": {
+    "signup": "open",
+    "authenticationMethods": {
+      "magicLink": true
+    },
+    "page": {
+      "messages": {
+        "signInTitle": "Sign in to Fieldwork 2027",
+        "signInSubtitle": "Use the email you registered with, or the one your speaker or sponsor invite went to."
+      }
+    }
+  }
+}

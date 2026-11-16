@@ -1,0 +1,14 @@
+{
+  "accessMode": "internal",
+  "integrationSettings": {
+    "email": {
+      "fromName": "Fieldwork 2027"
+    }
+  },
+  "seoSettings": {
+    "title": "Fieldwork 2027 · Check-in",
+    "description": "Scan tickets and check attendees in at the door.",
+    "faviconUrl": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23BF3B16'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Helvetica Neue,Arial,sans-serif' font-weight='800' font-size='28' letter-spacing='-1.5' fill='%23fff'%3EFW%3C/text%3E%3C/svg%3E",
+    "thumbnailUrl": ""
+  }
+}
