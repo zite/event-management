@@ -2,7 +2,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ArrowRight, List, Ticket, X } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@tanstack/react-router';
 import { EVENT, eventDateRange } from '@project/shared/event';
 import { Button, EventMark, cn, easeOutExpo, springSnappy } from '@project/shared/ui';
 
@@ -53,12 +53,12 @@ export function SiteHeader() {
 
           <nav aria-label="Main" className="ml-8 hidden items-center gap-1 lg:flex">
             {NAV.map(item => (
-              <NavLink
+              <Link
                 key={item.to}
                 to={item.to}
-                className={({ isActive }) =>
-                  cn('relative rounded-md px-3 py-2 text-ui font-semibold transition-colors', isActive ? 'text-ink' : 'text-ink-2 hover:text-ink')
-                }
+                className="relative rounded-md px-3 py-2 text-ui font-semibold transition-colors"
+                activeProps={{ className: 'text-ink' }}
+                inactiveProps={{ className: 'text-ink-2 hover:text-ink' }}
               >
                 {({ isActive }) => (
                   <>
@@ -68,7 +68,7 @@ export function SiteHeader() {
                     )}
                   </>
                 )}
-              </NavLink>
+              </Link>
             ))}
           </nav>
 
@@ -130,19 +130,16 @@ function MobileMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (open
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.5, ease: easeOutExpo, delay: 0.05 + i * 0.04 }}
                     >
-                      <NavLink
+                      <Link
                         to={item.to}
                         onClick={() => onOpenChange(false)}
-                        className={({ isActive }) =>
-                          cn(
-                            'group flex items-center justify-between border-b border-line py-4 font-display text-[34px] font-semibold leading-none tracking-[-0.035em]',
-                            isActive ? 'text-ink' : 'text-ink-2',
-                          )
-                        }
+                        className="group flex items-center justify-between border-b border-line py-4 font-display text-[34px] font-semibold leading-none tracking-[-0.035em]"
+                        activeProps={{ className: 'text-ink' }}
+                        inactiveProps={{ className: 'text-ink-2' }}
                       >
                         {item.label}
                         <ArrowRight size={22} className="text-ink-3 transition-transform group-active:translate-x-1" />
-                      </NavLink>
+                      </Link>
                     </motion.div>
                   ))}
                 </nav>

@@ -1,4 +1,4 @@
-import { ZiteError } from 'zitejs/backend';
+import { ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { normalizeEmail } from '../format';
 import { loadPortalSponsors } from './portal';

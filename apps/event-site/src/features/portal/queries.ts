@@ -1,16 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  addSponsorStaff,
-  getPortal,
-  removeSponsorStaff,
-  saveSpeakerProfile,
-  saveSponsorProfile,
-  type AddSponsorStaffInputType,
-  type GetPortalOutputType,
-  type RemoveSponsorStaffInputType,
-  type SaveSpeakerProfileInputType,
-  type SaveSponsorProfileInputType,
-} from 'zitejs/api';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { addSponsorStaff, type AddSponsorStaffInputType } from '../../functions/addSponsorStaff.functions';
+import { getPortal, type GetPortalOutputType } from '../../functions/getPortal.functions';
+import { removeSponsorStaff, type RemoveSponsorStaffInputType } from '../../functions/removeSponsorStaff.functions';
+import { saveSpeakerProfile, type SaveSpeakerProfileInputType } from '../../functions/saveSpeakerProfile.functions';
+import { saveSponsorProfile, type SaveSponsorProfileInputType } from '../../functions/saveSponsorProfile.functions';
 import { roots } from '../../lib/queryKeys';
 
 export type Portal = GetPortalOutputType;
@@ -19,8 +12,10 @@ export type PortalSponsor = Portal['sponsors'][number];
 
 export const portalKeys = { all: roots.portal, me: (email: string) => [...roots.portal, email] as const };
 
+export const portalQuery = (email: string) => queryOptions({ queryKey: portalKeys.me(email), queryFn: () => getPortal({ data: {} }) });
+
 export function usePortal(email: string) {
-  return useQuery({ queryKey: portalKeys.me(email), queryFn: () => getPortal({}) });
+  return useQuery(portalQuery(email));
 }
 
 /** Profile changes show on the public pages too, so both refresh. */
@@ -34,20 +29,20 @@ function useInvalidate() {
 
 export function useSaveSpeakerProfile() {
   const invalidate = useInvalidate();
-  return useMutation({ mutationFn: (input: SaveSpeakerProfileInputType) => saveSpeakerProfile(input), onSuccess: invalidate });
+  return useMutation({ mutationFn: (input: SaveSpeakerProfileInputType) => saveSpeakerProfile({ data: input ?? {} }), onSuccess: invalidate });
 }
 
 export function useSaveSponsorProfile() {
   const invalidate = useInvalidate();
-  return useMutation({ mutationFn: (input: SaveSponsorProfileInputType) => saveSponsorProfile(input), onSuccess: invalidate });
+  return useMutation({ mutationFn: (input: SaveSponsorProfileInputType) => saveSponsorProfile({ data: input ?? {} }), onSuccess: invalidate });
 }
 
 export function useAddSponsorStaff() {
   const invalidate = useInvalidate();
-  return useMutation({ mutationFn: (input: AddSponsorStaffInputType) => addSponsorStaff(input), onSuccess: invalidate });
+  return useMutation({ mutationFn: (input: AddSponsorStaffInputType) => addSponsorStaff({ data: input ?? {} }), onSuccess: invalidate });
 }
 
 export function useRemoveSponsorStaff() {
   const invalidate = useInvalidate();
-  return useMutation({ mutationFn: (input: RemoveSponsorStaffInputType) => removeSponsorStaff(input), onSuccess: invalidate });
+  return useMutation({ mutationFn: (input: RemoveSponsorStaffInputType) => removeSponsorStaff({ data: input ?? {} }), onSuccess: invalidate });
 }

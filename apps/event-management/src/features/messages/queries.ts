@@ -1,14 +1,9 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  listMessages,
-  previewAudience,
-  sendFeedbackRequest,
-  sendMessage,
-  sendReminders,
-  type ListMessagesOutputType,
-  type PreviewAudienceInputType,
-  type SendMessageInputType,
-} from 'zitejs/api';
+import { queryOptions, keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { listMessages, type ListMessagesOutputType } from '../../functions/listMessages.functions';
+import { previewAudience, type PreviewAudienceInputType } from '../../functions/previewAudience.functions';
+import { sendFeedbackRequest } from '../../functions/sendFeedbackRequest.functions';
+import { sendMessage, type SendMessageInputType } from '../../functions/sendMessage.functions';
+import { sendReminders } from '../../functions/sendReminders.functions';
 import { roots } from '../../lib/queryKeys';
 
 export type MessagesData = ListMessagesOutputType;
@@ -21,15 +16,17 @@ export const messageKeys = {
   preview: (a: AudienceInput) => [...roots.messages, 'preview', a.audience, a.ticketId ?? null] as const,
 };
 
+export const messagesQuery = queryOptions({ queryKey: messageKeys.list(), queryFn: () => listMessages({ data: {} }) });
+
 export function useMessages() {
-  return useQuery({ queryKey: messageKeys.list(), queryFn: () => listMessages({}) });
+  return useQuery(messagesQuery);
 }
 
 /** Live recipient count for an audience. Keeps the last count on screen while the next one loads. */
 export function useAudiencePreview(input: AudienceInput | null, opts: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: input ? messageKeys.preview(input) : [...roots.messages, 'preview', 'none'],
-    queryFn: () => previewAudience(input!),
+    queryFn: () => previewAudience({ data: input! }),
     enabled: !!input && (opts.enabled ?? true),
     placeholderData: keepPreviousData,
     staleTime: 15_000,
@@ -39,7 +36,7 @@ export function useAudiencePreview(input: AudienceInput | null, opts: { enabled?
 export function useSendMessage() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: SendMessageInputType) => sendMessage(input),
+    mutationFn: (input: SendMessageInputType) => sendMessage({ data: input ?? {} }),
     onSuccess: r => {
       qc.setQueryData<MessagesData>(messageKeys.list(), old => (old ? { ...old, messages: [r.message, ...old.messages.filter(m => m.id !== r.message.id)] } : old));
       qc.invalidateQueries({ queryKey: roots.messages });
@@ -50,7 +47,7 @@ export function useSendMessage() {
 export function useSendReminders() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (force: boolean) => sendReminders({ force }),
+    mutationFn: (force: boolean) => sendReminders({ data: { force } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: roots.messages });
       qc.invalidateQueries({ queryKey: roots.attendees });
@@ -61,7 +58,7 @@ export function useSendReminders() {
 export function useSendFeedbackRequest() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => sendFeedbackRequest({}),
+    mutationFn: () => sendFeedbackRequest({ data: {} }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: roots.messages });
     },

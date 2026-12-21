@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, HandHeart } from '@phosphor-icons/react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { EVENT } from '@project/shared/event';
 import { Button, EmptyState, ErrorState, Skeleton, Wordmark, cn } from '@project/shared/ui';
 import { Serif } from '../../components/Accent';

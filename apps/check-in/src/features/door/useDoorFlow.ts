@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from 'zitejs/auth';
-import { findAttendees, lookupCode } from 'zitejs/api';
+import { findAttendees } from '../../functions/findAttendees.functions';
+import { lookupCode } from '../../functions/lookupCode.functions';
 import { firstName } from '@project/shared/format';
 import { doorOutcome, staffLabel, type DoorOutcome } from '@project/shared/server/checkin-door';
 import { errorMessage, tracked } from '../../lib/network';
@@ -122,7 +123,7 @@ export function useDoorFlow() {
       busy.current = true;
       setLookingUp(code);
       try {
-        const result = await tracked(() => lookupCode({ code }));
+        const result = await tracked(() => lookupCode({ data: { code } }));
         show(result.attendee, result.outcome, result.code);
       } catch (error) {
         buzz([180, 80, 180]);
@@ -185,7 +186,7 @@ export function useDoorFlow() {
     async (kind: string, code: string | null) => {
       try {
         if (kind === 'error') {
-          const { arriving } = await findAttendees({ q: '' });
+          const { arriving } = await findAttendees({ data: { q: '' } });
           const a = arriving[0] ?? null;
           return setOverlay({
             kind: 'error',
@@ -196,14 +197,14 @@ export function useDoorFlow() {
           });
         }
         if (code) {
-          const r = await lookupCode({ code });
+          const r = await lookupCode({ data: { code } });
           if (kind === 'success' && r.attendee) {
             return setOverlay({ kind: 'success', attendee: { ...r.attendee, checkedInAt: new Date().toISOString(), checkedInBy: me }, autoDismiss: false });
           }
           if (r.outcome === 'ok' || !r.attendee) return setOverlay({ kind: 'notFound', code: r.code });
           return setOverlay(r.outcome === 'already' ? { kind: 'already', attendee: r.attendee } : { kind: 'blocked', attendee: r.attendee });
         }
-        const s = await findAttendees({ q: '' });
+        const s = await findAttendees({ data: { q: '' } });
         if (kind === 'success' && s.arriving[0]) {
           return setOverlay({ kind: 'success', attendee: { ...s.arriving[0], checkedInAt: new Date().toISOString(), checkedInBy: me }, autoDismiss: false });
         }

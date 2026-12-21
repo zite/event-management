@@ -1,5 +1,5 @@
 import { ArrowUpRight } from '@phosphor-icons/react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { initials } from '@project/shared/format';
 import { cn } from '@project/shared/ui';
 import { photo } from '../lib/photo';
@@ -11,7 +11,7 @@ type SpeakerLike = { id: string; fullName: string; jobTitle: string; company: st
 export function SpeakerCard({ speaker, size = 'md', className }: { speaker: SpeakerLike; size?: 'md' | 'sm'; className?: string }) {
   const src = photo(speaker.headshot, size === 'md' ? 640 : 360, size === 'md' ? 800 : 450);
   return (
-    <Link to={`/speakers/${speaker.id}`} className={cn('group block rounded-2xl', className)}>
+    <Link to="/speakers/$id" params={{ id: speaker.id }} className={cn('group block rounded-2xl', className)}>
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sunken">
         {src ? (
           <Photo

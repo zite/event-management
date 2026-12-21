@@ -3,5 +3,7 @@ dist
 .env.local
 .tsbuildinfo
 __zite__*
-apps/*/vite.review*.config.ts
-apps/*/src/api/zz*.ts
+.wrangler
+vite.review.config.ts
+yarn.lock
+.DS_Store

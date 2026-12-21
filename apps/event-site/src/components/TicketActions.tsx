@@ -1,5 +1,5 @@
 import { CalendarPlus, CalendarDots, CurrencyDollar, Hourglass, Printer } from '@phosphor-icons/react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { fmtMoney } from '@project/shared/format';
 import { Button } from '@project/shared/ui';

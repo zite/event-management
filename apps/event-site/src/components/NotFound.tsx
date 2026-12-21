@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { Button, easeOutExpo } from '@project/shared/ui';
 import { useTitle } from '../lib/useTitle';
 import { Container } from './Section';

@@ -1,7 +1,7 @@
 import { MagnifyingGlass, SignIn, SignOut } from '@phosphor-icons/react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { useAuth } from 'zitejs/auth';
 import { EVENT, eventDateRange, eventPhase } from '@project/shared/event';
@@ -18,9 +18,9 @@ import { FeedbackSection } from './FeedbackSection';
 import { useCancelTicket, useTicket, type TicketView } from './queries';
 
 export function TicketPage() {
-  const { code = '' } = useParams();
-  const [params] = useSearchParams();
-  const isNew = params.get('new') === '1';
+  const { code } = useParams({ from: '/_app/ticket/$code' });
+  const search = useSearch({ from: '/_app/ticket/$code' });
+  const isNew = search.new === '1';
   const q = useTicket(code);
   useTitle(q.data ? 'Your ticket' : q.isError ? 'Ticket not found' : 'Your ticket');
 
@@ -234,7 +234,7 @@ function TicketNotFound({ code }: { code: string }) {
   const lookup = (e: FormEvent) => {
     e.preventDefault();
     const next = value.trim();
-    if (next) navigate(`/ticket/${encodeURIComponent(next.toUpperCase())}`);
+    if (next) navigate({ to: '/ticket/$code', params: { code: next.toUpperCase() } });
   };
   return (
     <NotFound

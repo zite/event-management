@@ -13,12 +13,12 @@ say so and we will include you.
 ## Scope
 
 This repository is a **template**. It is installed into a workspace that you run,
-so a report against it is about the application code here: endpoint
+so a report against it is about the application code here: server function
 authorization, data exposure between people or organizations, injection through
 user-supplied content, that kind of thing.
 
-Vulnerabilities in the **Zite platform itself** (auth, the endpoint runtime,
-hosting) go to security@zite.com too, but say which you mean.
+Vulnerabilities in the **Zite platform itself** (auth, the runtime for server functions and
+automations, hosting) go to security@zite.com too, but say which you mean.
 
 ## What we already know and treat as by design
 

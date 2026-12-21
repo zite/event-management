@@ -17,7 +17,8 @@ body:
         - Event Site (public site and portal)
         - Event Management (the team's app)
         - Check-in (the door app)
-        - Both
+        - send-reminders (the reminder automation)
+        - More than one
         - Not sure
     validations:
       required: true
@@ -54,7 +55,8 @@ body:
       label: Errors
       description: >
         Anything in the browser console, plus the run in your workspace's logs if
-        an endpoint failed. Redact anything private first.
+        a server function
+        or the automation failed. Redact anything private first.
       render: text
 
   - type: input

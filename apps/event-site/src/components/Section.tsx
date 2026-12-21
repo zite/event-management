@@ -1,6 +1,6 @@
 import { ArrowRight } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { cn } from '@project/shared/ui';
 import { Reveal } from './Reveal';
 

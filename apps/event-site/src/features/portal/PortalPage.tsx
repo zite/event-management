@@ -1,6 +1,6 @@
 import { ArrowSquareOut, SignOut, Ticket } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useAuth } from 'zitejs/auth';
 import { EVENT } from '@project/shared/event';
 import { firstName } from '@project/shared/format';
@@ -22,7 +22,8 @@ export function PortalPage() {
   useTitle('My ticket');
   const { user, logout } = useAuth();
   const q = usePortal(user?.email ?? '');
-  const [params, setParams] = useSearchParams();
+  const search = useSearch({ from: '/_app/portal' });
+  const navigate = useNavigate();
   const signOut = () => logout({ returnTo: window.location.origin });
 
   if (q.isPending)
@@ -47,7 +48,7 @@ export function PortalPage() {
   // Someone without a live ticket came here for their speaker or sponsor work.
   const hasTicket = !!p.attendee && p.attendee.status !== 'Cancelled';
   const fallback: TabId = hasTicket ? 'ticket' : (tabs[1]?.value ?? 'ticket');
-  const asked = params.get('tab') as TabId | null;
+  const asked = (search.tab ?? null) as TabId | null;
   const tab: TabId = tabs.some(t => t.value === asked) ? (asked as TabId) : fallback;
   const name = firstName(p.name) || 'there';
 
@@ -81,7 +82,7 @@ export function PortalPage() {
         <Tabs
           className="mt-10 overflow-x-auto"
           value={tab}
-          onChange={v => setParams(v === fallback ? {} : { tab: v }, { replace: true })}
+          onChange={v => navigate({ to: '/portal', search: v === fallback ? {} : { tab: v }, replace: true })}
           options={tabs}
         />
       )}
@@ -150,7 +151,7 @@ function MyTicketTab({ attendee }: { attendee: Portal['attendee'] }) {
           ticket={attendee}
           extra={
             <Button asChild variant="ghost">
-              <Link to={`/ticket/${encodeURIComponent(attendee.code)}`}>
+              <Link to="/ticket/$code" params={{ code: attendee.code }}>
                 <ArrowSquareOut size={18} />
                 Ticket page
               </Link>

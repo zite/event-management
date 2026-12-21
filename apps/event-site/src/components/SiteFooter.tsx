@@ -1,5 +1,5 @@
 import { ArrowUpRight } from '@phosphor-icons/react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { EVENT, eventDateRange } from '@project/shared/event';
 import { EventMark } from '@project/shared/ui';
 import { Container } from './Section';

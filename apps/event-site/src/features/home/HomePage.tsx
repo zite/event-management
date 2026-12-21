@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarDots, Clock, MapPin } from '@phosphor-icons/react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { EVENT, daysUntilEvent, eventDateRange } from '@project/shared/event';
 import { fmtMoney, plural } from '@project/shared/format';
 import { AnimatedNumber, Avatar, Button, ErrorState, Skeleton, cn } from '@project/shared/ui';
@@ -159,7 +159,7 @@ function SpeakerMarquee({ speakers }: { speakers: SiteSpeaker[] }) {
     <ul className="flex shrink-0 items-center" aria-hidden={copy > 0}>
       {base.map((s, i) => (
         <li key={`${copy}-${s.id}-${i}`} className="flex items-center">
-          <Link to={`/speakers/${s.id}`} tabIndex={copy > 0 ? -1 : undefined} className="flex items-center gap-4 px-6 sm:px-8">
+          <Link to="/speakers/$id" params={{ id: s.id }} tabIndex={copy > 0 ? -1 : undefined} className="flex items-center gap-4 px-6 sm:px-8">
             <Avatar name={s.fullName} src={s.headshot} size="lg" />
             <span className="whitespace-nowrap font-display text-[28px] font-semibold tracking-[-0.03em] text-ink transition-colors hover:text-accent sm:text-[36px]">
               {s.fullName}
@@ -306,7 +306,7 @@ function Tickets({ tickets }: { tickets?: Site['tickets'] }) {
                 size="lg"
                 disabled={!selected}
                 iconRight={<ArrowRight size={18} weight="bold" />}
-                onClick={() => selected && navigate(`/register?ticket=${selected.id}`)}
+                onClick={() => selected && navigate({ to: '/register', search: { ticket: selected.id } })}
               >
                 {selected?.state === 'Sold out' ? 'Join the waitlist' : 'Continue to register'}
               </Button>

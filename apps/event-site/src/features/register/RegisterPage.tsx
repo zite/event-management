@@ -1,9 +1,9 @@
 import { ArrowLeft, ArrowRight, Check, Info, Tag, Ticket, WarningCircle, X } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import type { CheckPromoCodeOutputType } from 'zitejs/api';
+import type { CheckPromoCodeOutputType } from '../../functions/checkPromoCode.functions';
 import { EVENT, eventDateRange } from '@project/shared/event';
 import { EMAIL_RE, fmtMoney } from '@project/shared/format';
 import { Button, EmptyState, ErrorState, EventMark, Field, Input, Skeleton, cn, easeOutExpo } from '@project/shared/ui';
@@ -30,13 +30,13 @@ const listNames = (names: string[]) =>
 export function RegisterPage() {
   useTitle('Register');
   const site = useSite();
-  const [params] = useSearchParams();
+  const search = useSearch({ from: '/_app/register' });
   const navigate = useNavigate();
   const registerM = useRegister();
 
   const [step, setStep] = useState<1 | 2>(1);
   const [direction, setDirection] = useState(1);
-  const [pickedId, setPickedId] = useState<string | null>(params.get('ticket'));
+  const [pickedId, setPickedId] = useState<string | null>(search.ticket ?? null);
   const [promo, setPromo] = useState<Promo | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
   const [details, setDetails] = useState<Details>({ fullName: '', email: '', company: '', jobTitle: '', dietaryNeeds: '' });
@@ -107,7 +107,7 @@ export function RegisterPage() {
         dietaryNeeds: details.dietaryNeeds.trim() || undefined,
       },
       {
-        onSuccess: r => navigate(`/ticket/${encodeURIComponent(r.code)}?new=1`),
+        onSuccess: r => navigate({ to: '/ticket/$code', params: { code: r.code }, search: { new: '1' } }),
         onError: err => {
           const { message, code } = apiError(err);
           if (code === 'CONFLICT') {

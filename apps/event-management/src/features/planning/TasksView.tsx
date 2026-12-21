@@ -82,7 +82,7 @@ export function TasksView() {
   const openCount = all.filter(t => t.status !== 'Done').length;
   const overdueCount = all.filter(t => groupOf(t) === 'overdue').length;
 
-  // #/planning/tasks?view=overdue: bring the Overdue group into view and mark it for a moment.
+  // /planning/tasks?view=overdue: bring the Overdue group into view and mark it for a moment.
   useEffect(() => {
     if (view !== 'overdue' || !tasksQ.data) return;
     const t1 = setTimeout(() => {

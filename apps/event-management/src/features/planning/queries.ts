@@ -1,19 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import {
-  deleteBudgetItem,
-  deleteTask,
-  listBudget,
-  listTasks,
-  listTeam,
-  saveBudgetItem,
-  saveTask,
-  type ListBudgetOutputType,
-  type ListTasksOutputType,
-  type ListTeamOutputType,
-  type SaveBudgetItemInputType,
-  type SaveTaskInputType,
-} from 'zitejs/api';
+import { deleteBudgetItem } from '../../functions/deleteBudgetItem.functions';
+import { deleteTask } from '../../functions/deleteTask.functions';
+import { listBudget, type ListBudgetOutputType } from '../../functions/listBudget.functions';
+import { listTasks, type ListTasksOutputType } from '../../functions/listTasks.functions';
+import { listTeam, type ListTeamOutputType } from '../../functions/listTeam.functions';
+import { saveBudgetItem, type SaveBudgetItemInputType } from '../../functions/saveBudgetItem.functions';
+import { saveTask, type SaveTaskInputType } from '../../functions/saveTask.functions';
 import { roots } from '../../lib/queryKeys';
 import { errorText } from '@project/shared/errors';
 
@@ -28,16 +21,20 @@ export const planningKeys = {
   budget: () => [...roots.budget, 'list'] as const,
 };
 
+export const tasksQuery = queryOptions({ queryKey: planningKeys.tasks(), queryFn: () => listTasks({ data: {} }) });
+export const teamQuery = queryOptions({ queryKey: planningKeys.team(), queryFn: () => listTeam({ data: {} }), staleTime: 5 * 60_000 });
+export const budgetQuery = queryOptions({ queryKey: planningKeys.budget(), queryFn: () => listBudget({ data: {} }) });
+
 export function useTasks() {
-  return useQuery({ queryKey: planningKeys.tasks(), queryFn: () => listTasks({}) });
+  return useQuery(tasksQuery);
 }
 
 export function useTeam() {
-  return useQuery({ queryKey: planningKeys.team(), queryFn: () => listTeam({}), staleTime: 5 * 60_000 });
+  return useQuery(teamQuery);
 }
 
 export function useBudget() {
-  return useQuery({ queryKey: planningKeys.budget(), queryFn: () => listBudget({}) });
+  return useQuery(budgetQuery);
 }
 
 let tempSeq = 0;
@@ -51,7 +48,7 @@ export function useSaveTask() {
   const qc = useQueryClient();
   const key = planningKeys.tasks();
   return useMutation({
-    mutationFn: (input: SaveTaskInputType) => saveTask(input),
+    mutationFn: (input: SaveTaskInputType) => saveTask({ data: input ?? {} }),
     onMutate: async input => {
       await qc.cancelQueries({ queryKey: key });
       const previous = qc.getQueryData<ListTasksOutputType>(key);
@@ -110,7 +107,7 @@ export function useDeleteTask() {
   const qc = useQueryClient();
   const key = planningKeys.tasks();
   return useMutation({
-    mutationFn: (id: string) => deleteTask({ id }),
+    mutationFn: (id: string) => deleteTask({ data: { id } }),
     onMutate: async id => {
       await qc.cancelQueries({ queryKey: key });
       const previous = qc.getQueryData<ListTasksOutputType>(key);
@@ -131,7 +128,7 @@ export function useDeleteTask() {
 export function useSaveBudgetItem() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: SaveBudgetItemInputType) => saveBudgetItem(input),
+    mutationFn: (input: SaveBudgetItemInputType) => saveBudgetItem({ data: input ?? {} }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: roots.budget });
       qc.invalidateQueries({ queryKey: roots.overview });
@@ -142,7 +139,7 @@ export function useSaveBudgetItem() {
 export function useDeleteBudgetItem() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => deleteBudgetItem({ id }),
+    mutationFn: (id: string) => deleteBudgetItem({ data: { id } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: roots.budget });
       qc.invalidateQueries({ queryKey: roots.overview });

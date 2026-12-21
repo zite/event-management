@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "customConditions": ["zite-start"],
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "strict": false,
+    "strictNullChecks": true,
+    "paths": {
+      "zitejs/db": ["../../.zite/db.ts"],
+      "zitejs/integrations": ["./.zite/integrations/index.ts"],
+      "zitejs/email": ["./.zite/integrations/email.ts"]
+    }
+  },
+  "include": ["src", ".zite", "../../.zite/*.d.ts"]
+}

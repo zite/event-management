@@ -348,7 +348,7 @@ function Actions({
   onUndo: (a: Attendee) => void;
   onSearch: () => void;
   undoPending: boolean;
-  continueRef: React.RefObject<HTMLButtonElement>;
+  continueRef: React.RefObject<HTMLButtonElement | null>;
 }) {
   const undo = (a: Attendee) => (
     <Button

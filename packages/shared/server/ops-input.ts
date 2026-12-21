@@ -1,5 +1,5 @@
-import type { ZodType } from 'zod';
-import { ZiteError } from 'zitejs/backend';
+import type { ZodType } from 'zod/v3';
+import { ZiteError } from 'zitejs/start';
 
 /**
  * The platform does not enforce an endpoint's inputSchema, so endpoints that

@@ -1,4 +1,4 @@
-import type { SendMessageInputType } from 'zitejs/api';
+import type { SendMessageInputType } from '../../functions/sendMessage.functions';
 
 type SendAudience = Pick<SendMessageInputType, 'audience' | 'ticketId'>;
 

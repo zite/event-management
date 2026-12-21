@@ -43,7 +43,7 @@ export function Scanner({
   className?: string;
 }) {
   const webcamRef = useRef<Webcam>(null);
-  const detectorRef = useRef<BarcodeDetector>();
+  const detectorRef = useRef<BarcodeDetector>(undefined);
   const pausedRef = useRef(paused);
   const onScanRef = useRef(onScan);
   const onFailureRef = useRef(onFailure);

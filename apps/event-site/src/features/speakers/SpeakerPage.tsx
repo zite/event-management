@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowUpRight, Clock, LinkedinLogo, MapPin } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from '@tanstack/react-router';
 import { EVENT, dayKey, eventDays } from '@project/shared/event';
 import { fmtLongDay, fmtTimeRange, initials } from '@project/shared/format';
 import { Button, ErrorState, Skeleton, easeOutExpo } from '@project/shared/ui';
@@ -14,7 +14,7 @@ import { useTitle } from '../../lib/useTitle';
 import { useSite } from '../site/queries';
 
 export function SpeakerPage() {
-  const { id } = useParams();
+  const { id } = useParams({ from: '/_app/speakers/$id' });
   const site = useSite();
   const speaker = site.data?.speakers.find(s => s.id === id);
   useTitle(speaker?.fullName ?? 'Speaker');
@@ -105,7 +105,8 @@ export function SpeakerPage() {
                     return (
                       <li key={s.id}>
                         <Link
-                          to={`/agenda?session=${s.id}`}
+                          to="/agenda"
+                          search={{ session: s.id }}
                           className="group flex flex-col gap-2 border-b border-line py-5 transition-colors sm:flex-row sm:items-center sm:gap-8"
                         >
                           <div className="w-44 shrink-0">

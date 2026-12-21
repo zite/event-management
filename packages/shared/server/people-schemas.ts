@@ -1,5 +1,5 @@
-import { ZiteError } from 'zitejs/backend';
-import { z } from 'zod';
+import { ZiteError } from 'zitejs/start';
+import { z } from 'zod/v3';
 
 /**
  * Output shapes for the attendee, ticket and promo code endpoints. They

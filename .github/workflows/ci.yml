@@ -16,24 +16,11 @@ jobs:
           node-version: 22
           cache: npm
 
-      # .npmrc sets legacy-peer-deps, which the lockfile was resolved with.
-      - run: npm ci
+      - run: npm ci --ignore-scripts --no-audit --no-fund
 
-      # These are the three things `zitejs check` runs, split out so a failure
-      # names its step. Its endpoint bundler reads output through a 1 MB stdout
-      # buffer, which the admin app is close to; past it, check fails with no
-      # error. The script below bundles to a file instead.
-      - name: Type-check
-        run: |
-          npx tsc --noEmit -p apps/event-site/tsconfig.app.json
-          npx tsc --noEmit -p apps/event-management/tsconfig.app.json
-          npx tsc --noEmit -p apps/check-in/tsconfig.app.json
-
-      - name: Bundle endpoints
-        run: node .github/scripts/check-endpoint-bundles.mjs
+      # Route tree, type-check and loader rules for every app and automation.
+      - name: Check
+        run: npm run check
 
       - name: Build
-        run: |
-          npm run build -w @project/event-site
-          npm run build -w @project/event-management
-          npm run build -w @project/check-in
+        run: npm run build

@@ -1,5 +1,5 @@
-import { ZiteError } from 'zitejs/backend';
-import { z, type ZodType, type ZodTypeDef } from 'zod';
+import { ZiteError } from 'zitejs/start';
+import { z, type ZodType, type ZodTypeDef } from 'zod/v3';
 import { isHttpUrl } from '../format';
 
 const words = (path: (string | number)[]) =>

@@ -1,7 +1,7 @@
 import { CalendarBlank, CaretDown, Clock, Coffee, Funnel, MapPin } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { EVENT, dayKey, eventDays } from '@project/shared/event';
 import { fmtDay, fmtTime, fmtTimeRange } from '@project/shared/format';
 import { Avatar, EmptyState, ErrorState, Skeleton, cn, easeOutExpo, springSnappy } from '@project/shared/ui';
@@ -31,14 +31,15 @@ function groupBySlot(sessions: SiteSession[]): Slot[] {
 export function AgendaPage() {
   useTitle('Agenda');
   const site = useSite();
-  const [params, setParams] = useSearchParams();
+  const search = useSearch({ from: '/_app/agenda' });
+  const navigate = useNavigate();
   const days = eventDays();
   const sessions = site.data?.sessions ?? [];
 
-  const focusId = params.get('session');
+  const focusId = search.session ?? null;
   const focusDay = focusId ? sessions.find(s => s.id === focusId)?.startsAt : null;
-  const day = params.get('day') ?? (focusDay ? dayKey(focusDay) : days[0]);
-  const activeTracks = params.getAll('track');
+  const day = search.day ?? (focusDay ? dayKey(focusDay) : days[0]);
+  const activeTracks = search.track == null ? [] : [search.track].flat();
 
   const tracks = useMemo(
     () => Array.from(new Set(sessions.filter(s => !isQuiet(s)).map(s => s.track).filter((t): t is string => !!t))),
@@ -51,14 +52,18 @@ export function AgendaPage() {
   const filteredOut = daySessions.filter(s => !isQuiet(s)).length > 0 && visible.every(isQuiet);
 
   const update = (patch: { day?: string; tracks?: string[] }) => {
-    const next = new URLSearchParams(params);
-    if (patch.day) next.set('day', patch.day);
-    if (patch.tracks) {
-      next.delete('track');
-      patch.tracks.forEach(t => next.append('track', t));
-    }
-    next.delete('session');
-    setParams(next, { replace: true });
+    navigate({
+      to: '/agenda',
+      search: prev => {
+        const { session: _session, ...rest } = prev;
+        return {
+          ...rest,
+          ...(patch.day ? { day: patch.day } : {}),
+          ...(patch.tracks ? { track: patch.tracks.length ? patch.tracks : undefined } : {}),
+        };
+      },
+      replace: true,
+    });
   };
 
   const toggleTrack = (t: string) =>
@@ -290,7 +295,7 @@ function SessionCard({ session: s, defaultOpen, wide }: { session: SiteSession; 
               {s.speakers.length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
                   {s.speakers.map(sp => (
-                    <Link key={sp.id} to={`/speakers/${sp.id}`} className="text-ui font-semibold text-accent underline-offset-4 hover:underline">
+                    <Link key={sp.id} to="/speakers/$id" params={{ id: sp.id }} className="text-ui font-semibold text-accent underline-offset-4 hover:underline">
                       About {sp.fullName.split(' ')[0]}
                     </Link>
                   ))}

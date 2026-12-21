@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowRight, MapPin } from '@phosphor-icons/react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { EVENT, eventDateRange } from '@project/shared/event';
 import { Button, Countdown, easeOutExpo } from '@project/shared/ui';
 import { Accent } from '../../components/Accent';

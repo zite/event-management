@@ -1,15 +1,10 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import {
-  addWalkIn,
-  checkIn,
-  findAttendees,
-  getCheckinStats,
-  listWalkInTickets,
-  undoCheckIn,
-  type AddWalkInInputType,
-  type FindAttendeesOutputType,
-  type GetCheckinStatsOutputType,
-} from 'zitejs/api';
+import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { addWalkIn, type AddWalkInInputType } from '../../functions/addWalkIn.functions';
+import { checkIn } from '../../functions/checkIn.functions';
+import { findAttendees, type FindAttendeesOutputType } from '../../functions/findAttendees.functions';
+import { getCheckinStats, type GetCheckinStatsOutputType } from '../../functions/getCheckinStats.functions';
+import { listWalkInTickets } from '../../functions/listWalkInTickets.functions';
+import { undoCheckIn } from '../../functions/undoCheckIn.functions';
 import { arrivalDependents, roots } from '../../lib/queryKeys';
 import { tracked } from '../../lib/network';
 
@@ -23,29 +18,35 @@ export const doorKeys = {
   walkInTickets: roots.walkInTickets,
 };
 
-export function useCheckinStats() {
-  return useQuery({
-    queryKey: doorKeys.stats,
-    queryFn: () => tracked(() => getCheckinStats({})),
-    refetchInterval: 15_000,
+export const statsQuery = queryOptions({
+  queryKey: doorKeys.stats,
+  queryFn: () => tracked(() => getCheckinStats({ data: {} })),
+});
+
+export const searchQuery = (q: string) =>
+  queryOptions({
+    queryKey: doorKeys.search(q),
+    queryFn: () => tracked(() => findAttendees({ data: { q } })),
+    staleTime: 10_000,
   });
+
+export function useCheckinStats() {
+  return useQuery({ ...statsQuery, refetchInterval: 15_000 });
 }
 
 export function useDoorSearch(q: string) {
   return useQuery({
-    queryKey: doorKeys.search(q),
-    queryFn: () => tracked(() => findAttendees({ q })),
+    ...searchQuery(q),
     // Keep the last matches on screen while the next search loads, but never
     // show matches in place of the suggestions (or suggestions as matches).
     placeholderData: (prev, prevQuery) => (q !== '' && prevQuery && prevQuery.queryKey[1] !== '' ? prev : undefined),
-    staleTime: 10_000,
   });
 }
 
 export function useWalkInTickets(enabled: boolean) {
   return useQuery({
     queryKey: doorKeys.walkInTickets,
-    queryFn: () => tracked(() => listWalkInTickets({})),
+    queryFn: () => tracked(() => listWalkInTickets({ data: {} })),
     enabled,
     staleTime: 30_000,
   });
@@ -107,7 +108,7 @@ export function useCheckIn() {
   const qc = useQueryClient();
   return useMutation({
     networkMode: 'always',
-    mutationFn: (admitted: Attendee) => tracked(() => checkIn({ id: admitted.id })),
+    mutationFn: (admitted: Attendee) => tracked(() => checkIn({ data: { id: admitted.id } })),
     onMutate: async admitted => {
       const snap = await snapshot(qc);
       patchSearches(qc, admitted.id, { checkedInAt: admitted.checkedInAt, checkedInBy: admitted.checkedInBy });
@@ -124,7 +125,7 @@ export function useUndoCheckIn() {
   const qc = useQueryClient();
   return useMutation({
     networkMode: 'always',
-    mutationFn: (a: Attendee) => tracked(() => undoCheckIn({ id: a.id })),
+    mutationFn: (a: Attendee) => tracked(() => undoCheckIn({ data: { id: a.id } })),
     onMutate: async a => {
       const snap = await snapshot(qc);
       patchSearches(qc, a.id, { checkedInAt: null, checkedInBy: '' });
@@ -140,7 +141,7 @@ export function useAddWalkIn() {
   const qc = useQueryClient();
   return useMutation({
     networkMode: 'always',
-    mutationFn: (input: AddWalkInInputType) => tracked(() => addWalkIn(input)),
+    mutationFn: (input: AddWalkInInputType) => tracked(() => addWalkIn({ data: input ?? {} })),
     onSuccess: () => refreshArrivals(qc),
   });
 }

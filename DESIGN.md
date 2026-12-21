@@ -17,7 +17,7 @@ Three apps share one database:
 | **Check-in** | `apps/check-in` | Door staff on a phone or tablet | Internal |
 
 Shared code lives in `packages/shared` (`@project/shared`): the event config,
-formatting, the UI kit, and the server logic every app's endpoints reuse.
+formatting, the UI kit, and the server logic every app's server functions reuse.
 
 ---
 
@@ -93,14 +93,14 @@ No "Successfully", no exclamation marks except the attendee's confirmation
 Agenda · Speakers · Sponsors · Messages · Planning · Feedback** · countdown pill ·
 "View site ↗" · account avatar. Below `lg` the sections collapse into a menu.
 
-Hash routes so links work on any host: `#/overview`, `#/attendees`,
-`#/attendees/:id` (sheet over the list), `#/tickets`, `#/agenda`,
-`#/speakers(/:id)`, `#/sponsors(/:id)`, `#/messages`, `#/planning/tasks`,
-`#/planning/budget`, `#/feedback`.
+File routes: `/overview`, `/attendees`,
+`/attendees/:id` (sheet over the list), `/tickets`, `/agenda`,
+`/speakers(/:id)`, `/sponsors(/:id)`, `/messages`, `/planning/tasks`,
+`/planning/budget`, `/feedback`.
 
 ### Event Site (external), router
 
-`/` home · `/agenda` · `/speakers` · `/speakers/:id` · `/sponsors` · `/venue` ·
+`/` home · `/agenda` · `/speakers` · `/speakers/:id` · `/sponsors` · `/sponsor` (packages and inquiry) · `/venue` ·
 `/faq` · `/register` (ticket → details → done) · `/ticket/:code` (ticket +
 cancel + feedback after the event) · `/portal` (sign-in gated: My Ticket,
 Speaker Portal, Sponsor Portal by email match).
@@ -220,14 +220,16 @@ live in the database because staff change them during the event cycle.
 
 ## 9. Code patterns
 
-**Layout.** Each app: `src/App.tsx` (providers, routes), `src/components/`
-(app chrome), `src/features/<area>/` (a page plus its parts and a `queries.ts`),
-`src/api/<endpoint>.ts` (one endpoint per file, default export). Shared code is
+**Layout.** Each app: `src/routes/` (file routes: `__root.tsx` is the document
+shell, `_app.tsx` the layout, one file per page),
+`src/components/` (app chrome), `src/features/<area>/` (a page plus its parts and
+a `queries.ts`), `src/functions/<name>.functions.ts` (one server function per
+file, built with `signedInFn` or `publicFn` and a `.validator`). Shared code is
 imported as `@project/shared/...`; the ticket stub is
 `@project/shared/ui/TicketStub` (kept out of the barrel so Check-in doesn't
 bundle the QR library).
 
-**Endpoints.** Validate with zod, read with `zite.sql()` (SDK names, every
+**Server functions.** Validate with zod, read with `zite.sql()` (SDK names, every
 identifier double-quoted, values through `params`), write with the table
 client. Reuse `packages/shared/server`: `readers.ts` for tickets, sessions,
 speakers, sponsors and attendees; `registration.ts` for every attendee create,
@@ -235,7 +237,8 @@ cancel and promote; `email.ts` for every email. Throw `ZiteError(message,
 code)` with a sentence the person can act on; it is shown in a toast.
 
 **Data fetching.** React Query only. Each feature's `queries.ts` builds keys
-from `roots` in `src/lib/queryKeys.ts` and wraps every query in a named hook.
+from `roots` in `src/lib/queryKeys.ts`, exports `queryOptions` that the route
+loaders prefetch, and wraps every query in a named hook.
 Mutations invalidate their domain root; anything that changes attendees
 invalidates `attendeeDependents`. High-frequency toggles (task done, check-in,
 board drag) update optimistically and roll back with a toast on error.

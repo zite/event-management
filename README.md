@@ -36,22 +36,24 @@ check-in app for the door, and the team's planning tools, all on one database.
 
 This is a **Zite solution**, meaning a workspace you install into your own
 [Zite](https://zite.com) account and then edit. Zite provides the Postgres
-database, the endpoint runtime, auth, email and hosting. Everything above that is
-the ~25,000 lines of TypeScript in this repository.
+database, the runtime for server functions and automations, auth, email and
+hosting. Everything above that is the ~31,000 lines of TypeScript in this
+repository.
 
-Three apps share one database:
+Three apps and one automation share one database:
 
 | App | Directory | Who uses it | Access |
 | --- | --- | --- | --- |
 | **Event Site** | `apps/event-site` | The public, attendees, speakers, sponsor contacts | External: public pages, plus a magic-link portal |
 | **Event Management** | `apps/event-management` | The event team | Internal (organization members) |
 | **Check-in** | `apps/check-in` | Door staff on a phone or tablet | Internal (organization members) |
+| **send-reminders** | `automations/send-reminders` | Nobody: it runs on a schedule and emails attendees | Automation |
 
 **The template is the event:** a team installs it once per event. A fresh
 install opens empty. The first time someone opens Event Management, it offers to
 load a demo event or start from scratch. The demo is **Fieldwork 2027**, a
 fictional two-day product summit in Portland with 26 sessions, 9 speakers, 7
-sponsors and 60 attendees. Every seeded address uses a reserved `.example`
+sponsors and 65 attendees. Every seeded address uses a reserved `.example`
 domain, so nothing in the demo can receive real email.
 
 <p align="center">
@@ -90,9 +92,10 @@ domain, so nothing in the demo can receive real email.
   messages to any audience, tasks, budget and post-event feedback with
   AI-tagged themes.
 
-Automatic reminders (two days before and on the morning of the event) use scheduled
-tasks, which need a Zite plan that includes them; on other plans, staff send
-them with **Send reminder now** on the Messages page.
+Automatic reminders come from the `send-reminders` automation. It runs daily at
+9:00 in the event's time zone and only sends two days before the event and on
+the morning it starts. Staff can also send them at any time with **Send reminder
+now** on the Messages page.
 
 **Payments are recorded rather than taken.** A paid ticket stores its amount due
 and an `Unpaid` status, and staff mark it paid. `packages/shared/server/registration.ts`
@@ -103,8 +106,13 @@ payment provider would plug in.
 
 ## Install it in your own workspace
 
-Zite apps are built by pointing a coding agent at the platform over MCP, and
-installing one works the same way.
+**From the marketplace.** Start it from
+[zite.com/marketplace/event-management](https://www.zite.com/marketplace/event-management).
+It is the same code, and the listing has a read-only demo. An agent connected to
+the Zite MCP can do the same with `use_solution` and the slug `event-management`.
+
+**From this repo, with an agent.** Zite apps are built by pointing a coding agent
+at the platform over MCP, and installing one from GitHub works the same way.
 
 **1. Connect the Zite MCP server to your agent.**
 
@@ -119,29 +127,38 @@ claude mcp add --transport http zite https://mcp.zite.com/mcp
 
 > Install https://github.com/zite/event-management into a new Zite workspace.
 >
-> 1. Read `zite.schema.json` from this repo and create the database from it
->    **before** any app exists, because `create_app` and `check_app` refresh that
->    file from the live database and would otherwise blank it. Two passes:
->    1. `create_workspace` named "Event Management" with all 11 tables and every
->       field **except** the `linked_record` ones, passing each field's
->       `definition` (`name`, `type`, `template`, and `aiGeneration` on
->       Feedback → Theme) straight through. Keep the first field first: it is
->       the primary field.
->    2. `create_field` for the 8 `linked_record` fields with `"isInverse": false`,
->       on their own table, pointing at the target table's new id (the
->       `tableId` values in the file belong to another workspace). The platform
->       creates the inverse side with the right name.
-> 2. `create_sandbox` on the workspace, then `create_app` "Event Site"
->    (external), "Event Management" (internal) and "Check-in" (internal). Use
->    those names exactly: the directory is derived from the name, and these
->    produce `apps/event-site`, `apps/event-management` and `apps/check-in`.
-> 3. In the sandbox, fetch this repo and copy its files over `/workspace`,
->    replacing the scaffolded apps. For the root `zite.config.json`, keep the
->    sandbox's `project` block (it holds the workspace id) and take this repo's
->    `integrations` block.
-> 4. Run `npm install`, so the workspace packages are linked and `@project/shared`
->    resolves, then `npx --no-install zitejs generate`.
-> 5. `check_app`, `commit`, then `publish_app` for all three apps.
+> 1. `create_workspace` named "Event Management", then `create_sandbox` on it.
+> 2. Read `zite.schema.json` from the repo and create all 11 tables with
+>    `create_table`, passing each field's `definition` (`name`, `type`,
+>    `template`, and `aiGeneration` on Feedback → Theme) straight through. Keep
+>    the first field first: it is the primary field. **Skip every
+>    `linked_record` field** on this pass, because a relation needs its target
+>    table to exist first. Keep a map from each table id in the file to the new
+>    id `create_table` returns.
+> 3. Second pass: add the 8 `linked_record` fields whose template has
+>    `"isInverse": false` with `create_field`, on their own table, translating
+>    `template.tableId` through your map. Do not create the `isInverse: true`
+>    fields: Zite creates each inverse with the right name. Finish both passes
+>    before creating any app: `create_app` and `check_app` refresh
+>    `zite.schema.json` from the live database.
+> 4. `create_app` "Event Site" (external), "Event Management" (internal) and
+>    "Check-in" (internal), and `create_automation` "send-reminders". Use those
+>    names exactly: they produce `apps/event-site`, `apps/event-management`,
+>    `apps/check-in` and `automations/send-reminders`, which is what this repo
+>    uses.
+> 5. Copy the repo's files over `/workspace`. In every `apps/*/zite.config.json`
+>    and `automations/*/zite.config.json`, keep the `id` the tool wrote and take
+>    everything else from the repo. In the root `zite.config.json`, keep the
+>    sandbox's `project` and `runtime` and add the repo's `integrations` (the
+>    email integration).
+> 6. `npm install --ignore-scripts --no-audit --no-fund`.
+> 7. `check_app`, `commit`, then `publish_app` all three apps and the
+>    `send-reminders` automation.
+>
+> Before committing, compare the table and field `sdkName`s in the regenerated
+> `zite.schema.json` against the ones in git. Server functions join link tables
+> by name (`"AttendeesTicketTypes"`, `"SessionsSpeakers"`), so a mismatched
+> sdkName is a runtime error that no type-check will catch.
 
 **3. Open Event Management.** It offers to load the Fieldwork 2027 demo or start
 from scratch. The demo is the quickest way to see every screen with data in it.
@@ -158,8 +175,9 @@ Each of these is a prompt you can give the same agent.
    name, short name, two-letter monogram, confirmation code prefix, tagline,
    description, start and end times with the venue's UTC offset, time zone,
    doors-open time, the venue, the organizer, and our FAQ. Ask me for anything
-   you don't know. Then update the email `fromName` and the `seoSettings` titles in
-   each app's `zite.config.json` to match."
+   you don't know. Then update the email `fromName` in each app's and the
+   automation's `zite.config.json`, and the `seoSettings` titles in each app's, to
+   match."
 2. **Set up your tickets.** "Ask me what we sell (names, prices, quantities,
    sales windows, and which tickets are hidden behind a promo code), then replace
    the demo ticket types and promo codes with ours. Keep a hidden free ticket for
@@ -185,32 +203,47 @@ Look and feel lives in `packages/shared/styles/tokens.css` and
 
 ## How it works
 
-A Zite workspace is **one database with one or more apps on top of it**. The split
-that matters:
+A Zite workspace is **one database with one or more apps on top of it**. Each app
+is a TanStack Start app. The split that matters:
 
 | Part | Where it runs |
 | --- | --- |
-| `apps/*/src/` minus `api/` | The browser. A normal Vite + React SPA. |
-| `apps/*/src/api/*.ts` | Zite's endpoint runtime, server-side. One file = one endpoint. |
-| `packages/shared` | Imported by both. No build step; consumed as TypeScript source. |
-| `.zite/`, `apps/*/.zite/` | Generated clients: typed DB access and a typed caller. Never edited by hand. |
+| `apps/*/src/routes/` | File routes. `__root.tsx` is the document shell and `_app.tsx` the layout. Every layout is `ssr: 'data-only'`: loaders fetch on the server, and pages render in the browser. |
+| `apps/*/src/features/`, `src/components/` | The React components those routes render, with each feature's `queries.ts`. |
+| `apps/*/src/functions/*.functions.ts` | Server functions, on Zite's runtime. `signedInFn` from `zitejs/start` for signed-in callers, `publicFn` for the Event Site's public pages, each with a `.validator(zodSchema)`. |
+| `packages/shared/server/` | Server-only helpers the functions and the automation import: registration, email, readers, portal, reminders, demo data. |
+| `automations/send-reminders/` | A scheduled automation, on Zite's runtime. |
+| `packages/shared` (the rest) | The event config, formatting and the UI kit, imported by all three apps as TypeScript source. |
+| `.zite/`, `apps/*/.zite/`, `src/routeTree.gen.ts` | Generated: the typed database client (`zitejs/db`), integrations, the Start instance and the route tree. Never edited by hand. |
 
-The frontend never touches the database. It calls endpoints through a generated
-typed client (`import { register } from 'zitejs/api'`), and endpoints reach the
-database through another (`import { zite } from 'zitejs/db'`).
+The browser never touches the database. Pages read through TanStack Query
+`queryOptions` that route loaders prefetch, and call server functions; server
+functions reach the database through `import { zite } from 'zitejs/db'`. 63
+server functions: 43 in Event Management, 13 on the Event Site (7 of them
+public) and 7 in Check-in.
 
 ```
-apps/event-site         public site and portal     13 endpoints
-apps/event-management   the team's app             43 endpoints
-apps/check-in           the door app                7 endpoints
-packages/shared         used by all three apps
-  event.ts              the event itself (edit this)
-  ui/                   the design system: TicketStub, CapacityMeter, Countdown...
-  server/               registration, email, readers, portal, demo data
-  styles/tokens.css     colour, type and motion tokens
-packages/components     the Zite scaffold's shadcn/ui kit (not used by the apps)
-zite.schema.json        11 tables, 115 fields
-DESIGN.md               design brief and code patterns
+apps/event-site                public site and portal (external)
+  src/routes/                  11 pages: home, agenda, speakers, a speaker, sponsors,
+                               sponsorship, venue, FAQ, register, a ticket, the portal
+  src/functions/               13 server functions
+apps/event-management          the team's app (internal)
+  src/routes/                  12 pages: overview, attendees, an attendee, tickets, agenda,
+                               speakers, a speaker, sponsors, a sponsor, messages,
+                               planning (tasks and budget), feedback
+  src/functions/               43 server functions
+apps/check-in                  the door app (internal)
+  src/routes/                  1 page: the door
+  src/functions/               7 server functions
+automations/send-reminders     daily reminder emails
+packages/shared                used by all three apps
+  event.ts                     the event itself (edit this)
+  ui/                          the design system: TicketStub, CapacityMeter, Countdown...
+  server/                      registration, email, readers, portal, reminders, demo data
+  styles/tokens.css            colour, type and motion tokens
+packages/components            the Zite scaffold's shadcn/ui kit (not used by the apps)
+zite.schema.json               11 tables, 115 fields
+DESIGN.md                      design brief and code patterns
 ```
 
 The data model, with arrows pointing from the table that holds the link:
@@ -240,6 +273,12 @@ Cancelling a confirmed attendee promotes the oldest waitlisted attendee on that
 ticket and emails them. Sold, waitlisted and checked-in totals are computed in
 SQL from the attendee rows on every read.
 
+**Every server function declares its input with `.validator(schema)`,** and
+the runtime checks it before the handler runs. Functions that write or send
+also parse it again with `parseInput` (`server/ops-input.ts`, `site-input.ts`,
+`checkin-input.ts`). They import the `zod/v3` API of the installed zod 4; match
+that when you add one.
+
 **Every attendee write goes through one file.** `server/registration.ts` creates,
 cancels and promotes attendees for all three apps: online registration, walk-ins
 at the door and staff adds. That is where capacity, the sales window, promo codes
@@ -267,13 +306,14 @@ depends on them.
 those. Every email goes through that file.
 
 **Relations are linked records.** Ticket type, promo code, sponsor, room,
-speakers and feedback are `linked_record` fields. Endpoints write them through
+speakers and feedback are `linked_record` fields. Server functions write them through
 the table client as id arrays, and read them in SQL through join tables named
 after both tables (`"AttendeesTicketTypes"`, `"SessionsSpeakers"`). See
 `server/readers.ts`.
 
-**Reminders are a scheduled endpoint.** `sendReminders` runs daily at 9:00 in the
-event's time zone and only sends two days before and on the event day. Each
+**Reminders are an automation.** `automations/send-reminders` runs daily at 9:00
+in the event's time zone and only sends two days before and on the event day.
+It and the **Send reminder now** button share `server/reminders.ts`. Each
 attendee is stamped when reminded, so nobody gets the same reminder twice.
 
 **Check-in is a separate app on purpose.** Door staff get one dark,
@@ -286,44 +326,27 @@ screens. Walk-ins go through the same registration code as the Event Site.
 
 ```bash
 npm install
-cp .env.example .env.local   # then put your own workspace id in it
-npm run dev                  # Event Management
-npm run dev:site             # Event Site
-npm run dev:check-in         # Check-in
+npm run check   # route tree, type-check and loader rules, all three apps and the automation
+npm run build   # vite build of every app and the automation
 ```
 
-**What works offline:** the whole frontend, `tsc`, endpoint bundling and
-`vite build`. Editing a component hot-reloads.
+Both run offline, and CI runs the same two after `npm ci`.
 
-**What does not:** the endpoints in `src/api/` execute on Zite's runtime against
-your workspace database, not on your machine. The dev server serves the UI, but
-every endpoint call goes out to your workspace and needs a session for that
-organization. There is no local database mode yet. The caller also addresses
-each app by its id, read from `id` in `apps/<dir>/zite.config.json`. This repo
-ships without ids, so copy each app's `id` from your workspace's sandbox into
-your local copy, and leave it out of commits.
-
-Run `npm run generate` after adding, renaming or deleting an endpoint.
-
-```bash
-npm run typecheck   # zitejs check: tsc + endpoint bundling + vite build, all three apps
-```
-
-> **Note.** `zitejs check` reads the endpoint bundler's output through a 1 MB
-> stdout buffer, and Event Management's output is already about 0.8 MB. If check
-> ever prints `bundle endpoints ✗` with no error, that is the buffer, not your
-> code. `node .github/scripts/check-endpoint-bundles.mjs` bundles to a file
-> instead and prints real `endpointErrors`; it is what CI runs.
+There is no local runtime or database mode. Server functions and the automation
+execute on Zite's runtime against a workspace database, so development happens
+against a real workspace: install the template (above), then edit in a Zite
+sandbox over MCP (or in the Zite editor), `check_app`, `commit` and
+`publish_app`.
 
 ---
 
 ## Tech stack
 
-React 18 · TypeScript · Vite · Tailwind CSS 3 · TanStack Query · React Router ·
-Framer Motion · Recharts · [Phosphor](https://phosphoricons.com) icons ·
-qrcode.react and `barcode-detector` for tickets and scanning · zod ·
-[zitejs](https://www.npmjs.com/package/zitejs) (database, endpoints, auth, email,
-schedules, uploads, AI fields).
+React 19 · TanStack Start, Router and Query · TypeScript · Vite · Tailwind CSS 3 ·
+Radix · Framer Motion · Recharts · dnd-kit · [Phosphor](https://phosphoricons.com)
+icons · qrcode.react, react-webcam and `barcode-detector` for tickets and
+scanning · sonner · zod 4 · [zitejs](https://www.npmjs.com/package/zitejs)
+(database, server functions, automations, auth, email, AI fields).
 
 ## Contributing
 
