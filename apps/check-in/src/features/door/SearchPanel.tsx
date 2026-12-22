@@ -157,6 +157,8 @@ function Suggestions({ data, onOpen, onCheckIn }: { data: NonNullable<ReturnType
       <Section title="Arriving" aside={data.toArrive > 0 ? `${fmtNumber(data.toArrive)} still to come` : undefined}>
         {data.arriving.length ? (
           <Rows people={data.arriving} onOpen={onOpen} onCheckIn={onCheckIn} />
+        ) : data.recent.length === 0 ? (
+          <EmptyState compact icon={UsersThree} title="No attendees yet" description="Confirmed attendees from Event Management show up here." />
         ) : (
           <EmptyState compact icon={UsersThree} title="Everyone’s here" description="Every confirmed attendee has checked in." />
         )}

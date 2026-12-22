@@ -171,7 +171,7 @@ export function WalkInSheet({
                 </div>
               ) : list.length === 0 ? (
                 <p className="rounded-md border border-line bg-sunken px-3 py-3 text-ui text-ink-2">
-                  Every ticket is full and there’s no complimentary pass. Add capacity in Event Management first.
+                  No ticket has seats left. Add tickets or capacity in Event Management first.
                 </p>
               ) : (
                 <Select id={id} className={bigInput} value={ticketId} onChange={e => setTicketId(e.target.value)} invalid={!!errors.ticket}>
